@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARKET CALL ME - PRO ANALYSIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Black+Han+Sans&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        :root { --brand-blue: #2955D9; --brand-yellow: #FFC700; --brand-orange: #FF5E00; --paper-bg: #ffffff; --text-main: #1a1a1a; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Gowun Batang', serif; background-color: #e0e0e0; background-image: radial-gradient(#cccccc 1px, transparent 1px); background-size: 20px 20px; margin: 0; padding: 20px 10px; }
+        
+        /* 공통 컨테이너 */
+        .receipt-container { width: 100%; max-width: 600px; background: var(--paper-bg); box-shadow: 0 10px 30px rgba(0,0,0,0.15); position: relative; margin: 0 auto 50px auto; overflow: visible !important; filter: drop-shadow(0px 2px 3px rgba(0,0,0,0.2)); transition: opacity 0.5s; }
+        .receipt-container::after { content: ""; display: block; position: absolute; bottom: -15px; left: 0; width: 100%; height: 15px; background: linear-gradient(45deg, transparent 33.333%, #ffffff 33.333%, #ffffff 66.667%, transparent 66.667%), linear-gradient(-45deg, transparent 33.333%, #ffffff 33.333%, #ffffff 66.667%, transparent 66.667%); background-size: 20px 40px; background-position: 0 -20px; z-index: 1; }
+        .blue-header { background: var(--brand-blue); color: white; padding: 30px 20px; text-align: center; }
+        .brand-title { font-family: 'Black Han Sans'; font-size: 2.5rem; text-shadow: 3px 3px 0px var(--brand-yellow); transform: rotate(-2deg); display: inline-block; margin: 0; }
+        .receipt-info { padding: 15px; border-bottom: 2px dashed #ddd; text-align: right; font-family: 'Courier Prime'; font-size: 0.8rem; color: #666; }
+        .content-area { padding: 30px 20px 60px 20px; }
+        .page { display: none; animation: fadeIn 0.5s ease-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 입력 폼 스타일 */
+        .item-tag { background: var(--brand-orange); color: white; font-family: 'Black Han Sans'; font-size: 1.1rem; padding: 5px 12px; display: inline-block; margin-bottom: 12px; margin-top: 25px; box-shadow: 3px 3px 0px rgba(0,0,0,0.1); }
+        .btn { width: 100%; padding: 18px; border: none; font-family: 'Black Han Sans'; font-size: 1.4rem; cursor: pointer; transition: 0.3s; margin-top: 20px; }
+        .btn-next { background: var(--brand-yellow); color: #1a1a1a; box-shadow: 0 4px 0 #d4a000; }
+        .btn-prev { background: #ddd; color: #666; margin-bottom: 10px; }
+        .interview-box { margin-bottom: 20px; border-bottom: 1px dashed #ddd; padding-bottom: 15px; }
+        .q-label { font-weight: bold; font-size: 1rem; color: var(--brand-blue); display: block; margin-bottom: 8px; line-height: 1.4; }
+        .radio-group label { display: block; padding: 8px; cursor: pointer; font-size: 0.95rem; }
+        .radio-group input { margin-right: 8px; accent-color: var(--brand-blue); }
+        .sub-text { font-size: 0.8rem; color: #666; margin-top: 4px; display: block; }
+        .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+        .app-btn { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 10px; padding: 15px 5px; text-align: center; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .app-btn.selected { border-color: var(--brand-blue); background: var(--brand-blue); color: white; }
+        .time-row { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; }
+        .slider-group { background: #f8f9fa; padding: 20px; border-radius: 10px; border: 2px solid #e9ecef; text-align: center; margin-bottom: 15px; }
+        .slider-val { font-family: 'Black Han Sans'; font-size: 2rem; color: var(--brand-blue); }
+        input[type=range] { width: 100%; accent-color: var(--brand-blue); cursor: pointer; margin: 10px 0; }
+        .dna-btn { width: 100%; padding: 15px; margin-bottom: 8px; background: white; border: 2px solid var(--brand-blue); color: var(--brand-blue); font-family: 'Gaegu'; font-size: 1.1rem; font-weight: bold; text-align: left; cursor: pointer; box-shadow: 2px 2px 0 rgba(41, 85, 217, 0.2); transition: 0.2s; }
+        .dna-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+        /* 결과 리포트 스타일 */
+        .report-view { display: none; width: 100%; max-width: 600px; margin: 0 auto; opacity: 0; transition: opacity 1s; }
+        .report-page { 
+            width: 100%; min-height: auto; padding: 30px 20px; background: white; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; 
+            display: flex; flex-direction: column; font-family: 'Pretendard', sans-serif; color: #1e293b; 
+            border-radius: 15px; overflow: hidden;
+        }
+        .report-header { display: flex; justify-content: space-between; border-bottom: 2px solid var(--brand-blue); padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap:10px; align-items: flex-end; }
+        .report-title { font-size: 1.4rem; font-weight: 800; margin: 0; color: #1a1a1a; letter-spacing: -1px; }
+        .report-metadata { text-align: right; font-size: 11px; color: #64748b; line-height: 1.4; font-family: 'Courier Prime', monospace; }
+        
+        /* 그리드: 모바일 1열, PC 2열 */
+        .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        @media (max-width: 500px) { .report-grid { grid-template-columns: 1fr; } }
+        .report-full { grid-column: span 2; }
+        @media (max-width: 500px) { .report-full { grid-column: span 1; } }
+
+        .report-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; display: flex; flex-direction: column; width: 100%; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
+        .report-card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; border-left: 4px solid var(--brand-blue); padding-left: 10px; color: #1a1a1a; }
+        .report-box { font-size: 12px; padding: 12px; border-radius: 8px; margin-top: 10px; line-height: 1.6; word-break: keep-all; }
+        .desc-box { background: #f8fafc; color: #475569; border: 1px solid #f1f5f9; }
+        .master-box { background: #f1f5f9; padding: 20px; border-radius: 12px; margin-top: 20px; border: 1px solid #e2e8f0; }
+        .white-card { background: #fff; padding: 15px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; line-height: 1.6; word-break: keep-all; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .barcode { height: 40px; margin-top: 30px; opacity: 0.6; background: repeating-linear-gradient(90deg, #1a1a1a, #1a1a1a 1px, transparent 1px, transparent 3px); }
+        
+        /* 로딩 애니메이션 */
+        .loading-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.9); z-index:999; display:none; justify-content:center; align-items:center; flex-direction:column; }
+        .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid var(--brand-blue); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        canvas { max-width: 100%; } 
+
+        /* 업로드 존 스타일 */
+        .upload-zone { 
+            border: 2px dashed #ccc; 
+            border-radius: 10px; 
+            padding: 20px; 
+            text-align: center; 
+            background: #f8f9fa; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            margin-bottom: 15px; 
+            overflow: hidden;
+        }
+        .upload-zone:hover { border-color: var(--brand-blue); background: #eef2ff; }
+        .time-confirm-box {
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            animation: fadeIn 0.5s;
+        }
+.rec-list { list-style: none; padding: 0; margin: 10px 0 0 0; }
+.rec-list li { 
+    background: #f8f9fa; 
+    border-radius: 6px; 
+    padding: 8px 10px; 
+    margin-bottom: 6px; 
+    font-size: 0.85rem; 
+    color: #444; 
+    display: flex; 
+    align-items: center; 
+}
+.rec-list li::before { content: "✔"; color: var(--brand-blue); font-weight: bold; margin-right: 8px; }
+.rec-title { display: block; font-weight: bold; color: #1a1a1a; margin-top: 15px; margin-bottom: 5px; font-size: 0.9rem; border-bottom: 1px dashed #ddd; padding-bottom: 3px;}
+.battery-opt { 
+    text-align: center; 
+    opacity: 0.4; 
+    transition: 0.3s; 
+    cursor: pointer; 
+    display: flex;           /* 영역 꽉 차게 */
+    flex-direction: column;  /* 세로 정렬 */
+    align-items: center;     /* 중앙 정렬 */
+    width: 30%;              /* 클릭 영역 넓게 확보 */
+}
+
+/* 선택되었을 때 스타일 (JS로 제어) */
+.battery-opt.selected { 
+    opacity: 1; 
+    transform: scale(1.1); 
+    font-weight: bold; 
+    color: var(--brand-blue);
+}
+    </style>
+</head>
+<body>
+
+<div id="loading" class="loading-overlay">
+    <div class="spinner"></div>
+    <div style="font-family:'Black Han Sans'; font-size:1.5rem; color:var(--brand-blue);">DATA ANALYZING...</div>
+    <div style="font-family:'Courier Prime'; font-size:0.9rem; margin-top:10px;">Connecting to Neural Network</div>
+</div>
+
+<div id="receipt-input" class="receipt-container">
+    <div class="blue-header">
+        <h1 class="brand-title">MARKET CALL ME</h1>
+        <p style="font-family: 'Courier Prime'; opacity: 0.8; font-size: 0.9rem; margin-top: 5px;">:: INTERVIEW PAGE ::</p>
+    </div>
+    <div class="receipt-info" id="receipt-info-box"></div>
+
+    <div class="content-area">
+        <div id="page1" class="page active">
+            <span class="item-tag" style="margin-top:0;">INPUT 01. BASIC INFO</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                <select id="gender" style="padding:10px; border:2px solid #eee; border-radius:5px;"><option value="남성">남성</option><option value="여성">여성</option></select>
+                <input type="number" id="age" placeholder="나이" style="padding:10px; border:2px solid #eee; border-radius:5px;">
+                <select id="mbti" style="padding:10px; border:2px solid #eee; border-radius:5px;">
+                    <option value="" disabled selected>MBTI 선택</option>
+                    <optgroup label="분석가형 (NT)">
+                        <option value="INTJ">INTJ</option>
+                        <option value="INTP">INTP</option>
+                        <option value="ENTJ">ENTJ</option>
+                        <option value="ENTP">ENTP</option>
+                    </optgroup>
+                    <optgroup label="외교관형 (NF)">
+                        <option value="INFJ">INFJ</option>
+                        <option value="INFP">INFP</option>
+                        <option value="ENFJ">ENFJ</option>
+                        <option value="ENFP">ENFP</option>
+                    </optgroup>
+                    <optgroup label="관리자형 (SJ)">
+                        <option value="ISTJ">ISTJ</option>
+                        <option value="ISFJ">ISFJ</option>
+                        <option value="ESTJ">ESTJ</option>
+                        <option value="ESFJ">ESFJ</option>
+                    </optgroup>
+                    <optgroup label="탐험가형 (SP)">
+                        <option value="ISTP">ISTP</option>
+                        <option value="ISFP">ISFP</option>
+                        <option value="ESTP">ESTP</option>
+                        <option value="ESFP">ESFP</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <span class="item-tag">INPUT 02. INTERVIEW</span>
+            <div class="interview-box">
+                <span class="q-label">Q1. 마켓콜미의 분위기는 어땠나요?</span>
+                <div class="radio-group">
+                    <label><input type="radio" name="q1" value="exciting">활기차고 힙하다</label>
+                    <label><input type="radio" name="q1" value="calm">재밌고 흥미롭다</label>
+                    <label><input type="radio" name="q1" value="unique">독특하고 신기하다</label>
+                </div>
+            </div>
+            <div class="interview-box">
+                <span class="q-label">Q2. 광주에 마켓콜미와 같은 체험형 전시가 있다는 소식을 들어본 적 있나요?</span>
+                <div class="radio-group">
+                    <label><input type="radio" name="q2" value="good">처음 들어봤다</label>
+                    <label><input type="radio" name="q2" value="soso">들어본 적 있다</label>
+                </div>
+            </div>
+            <div class="interview-box">
+                <span class="q-label">Q3. 가장 인상 깊은 요소는?</span>
+                <div class="radio-group">
+                    <label><input type="radio" name="q3" value="goods">디자인 굿즈 (키링, 스티커)</label>
+                    <label><input type="radio" name="q3" value="fruit">청과 코너 (감정 엽서)</label>
+                    <label><input type="radio" name="q3" value="vibe">전체적인 공간과 체험</label>
+                </div>
+            </div>
+            <div class="interview-box">
+                <span class="q-label">Q4. 굿즈(키링팩) 만족도는?</span>
+                <input type="range" min="1" max="5" value="4" style="width:100%;">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#666;"><span>보통</span><span>매우만족</span></div>
+            </div>
+            <div class="interview-box" style="border:none;">
+                <span class="q-label">Q5. 광주 복합시설 중 기대되는 곳?</span>
+                <div class="radio-group">
+                    <label><input type="radio" name="q5" value="hyundai">옛 전방/일신방직 부지 개발사업, ‘더 현대 광주’</label>
+                    <label><input type="radio" name="q5" value="starfield">광주 어등산 관광개발단지, ‘그랜드 스타필드 광주’</label>
+                    <label><input type="radio" name="q5" value="shinsegae">광주 서구 유스퀘어 부지 매입, ‘광주신세계 아트 앤 컬처파크‘</label>
+                </div>
+            </div>
+
+            <button class="btn btn-next" onclick="goToPage(2)">NEXT STEP (라이프스타일) →</button>
+        </div>
+
+        <div id="page2" class="page">
+    <div style="text-align:center; margin-bottom:30px;">
+        <h2 style="font-family:'Black Han Sans'; color:var(--brand-blue); margin-bottom:5px;">DIGITAL BIO-RHYTHM</h2>
+        <p style="margin:0; font-size:0.9rem; color:#666;">당신의 디지털 생활 패턴을 입력하세요.</p>
+    </div>
+
+    <span class="item-tag" style="margin-top:0;">INPUT 03. DOMINANT APP</span>
+    <p style="font-size:0.8rem; color:#666; margin-bottom:10px;">*가장 많이 사용하는 앱 1위</p>
+    <div class="app-grid">
+        <div class="app-btn" onclick="selectApp(this, 'visual')"><i class="fa-brands fa-instagram fa-lg"></i><span>SNS/숏폼</span></div>
+        <div class="app-btn" onclick="selectApp(this, 'story')"><i class="fa-brands fa-youtube fa-lg"></i><span>영상/OTT</span></div>
+        <div class="app-btn" onclick="selectApp(this, 'social')"><i class="fa-regular fa-comments fa-lg"></i><span>카톡/메신저</span></div>
+        <div class="app-btn" onclick="selectApp(this, 'logic')"><i class="fa-solid fa-magnifying-glass fa-lg"></i><span>검색/뉴스</span></div>
+        <div class="app-btn" onclick="selectApp(this, 'goal')"><i class="fa-solid fa-gamepad fa-lg"></i><span>게임</span></div>
+        <div class="app-btn" onclick="selectApp(this, 'music')"><i class="fa-solid fa-music fa-lg"></i><span>음악</span></div>
+    </div>
+
+    <span class="item-tag">INPUT 04. SLEEP CYCLE</span>
+    <div class="time-row">
+        <span>🌙 취침 시간</span>
+        <input type="time" id="sleepTime" value="23:30" style="border:1px solid #ddd; padding:5px; border-radius:5px;">
+    </div>
+    <div class="time-row">
+        <span>☀ 기상 시간</span>
+        <input type="time" id="wakeTime" value="07:30" style="border:1px solid #ddd; padding:5px; border-radius:5px;">
+    </div>
+
+    <span class="item-tag">INPUT 05. SCREEN TIME DETAIL</span>
+
+<div id="uploadWrapper">
+    <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleFileUpload(this)">
+        
+        <div id="uploadPlaceholder">
+            <i class="fa-solid fa-camera fa-2x" style="color:#ccc; margin-bottom:10px;"></i>
+            <div style="font-size:0.9rem; color:#666;">스크린타임 캡처 업로드</div>
+            <div style="font-size:0.7rem; color:#aaa;">클릭하여 이미지 선택</div>
+        </div>
+        
+        <img id="imagePreview" style="display:none; width:100%; border-radius:8px;">
+    </div>
+
+    <div id="manualBtnBox" style="text-align:center; margin-top:10px; margin-bottom:20px;">
+        <span style="font-size:0.8rem; color:#999;">혹은 사진 없이</span>
+        <button onclick="switchToManual()" style="background:none; border:none; border-bottom:1px solid #666; cursor:pointer; color:#333; font-family:'Gowun Batang'; font-weight:bold; margin-left:5px;">
+            직접 입력하기
+        </button>
+    </div>
+</div>
+
+<div class="time-confirm-box" id="timeConfirmBox" style="display:none;">
+    <div style="font-size:0.8rem; color:var(--brand-blue); margin-bottom:15px; font-weight:bold;">⏱ CHECK TIME (스크린타임 확인)</div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <span style="font-size:0.9rem; font-weight:bold;">일일 평균 (Total):</span>
+        <div style="display:flex; align-items:center;">
+            <input type="number" id="screenTime" placeholder="0" style="width:60px; padding:5px; text-align:center; border:2px solid var(--brand-blue); border-radius:5px; font-family:'Black Han Sans'; font-size:1.2rem; color:var(--brand-blue);">
+            <span style="margin-left:5px; font-weight:bold;">시간</span>
+        </div>
+    </div>
+    <hr style="border:0; border-top:1px dashed #ddd; margin:10px 0;">
+    
+    <p style="font-size:0.75rem; color:#666; margin-bottom:8px;">👇 아래 항목은 <b>'이번 주 총합'</b> 시간을 적어주세요.</p>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-size:0.85rem; color:#555;">소셜 미디어 (Weekly):</span>
+        <div style="display:flex; align-items:center;">
+            <input type="number" id="socialTime" placeholder="0" style="width:50px; padding:5px; text-align:center; border:1px solid #ddd; border-radius:5px;">
+            <span style="margin-left:5px; font-size:0.9rem;">시간</span>
+        </div>
+    </div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-size:0.85rem; color:#555;">엔터테인먼트 (Weekly):</span>
+        <div style="display:flex; align-items:center;">
+            <input type="number" id="entertainTime" placeholder="0" style="width:50px; padding:5px; text-align:center; border:1px solid #ddd; border-radius:5px;">
+            <span style="margin-left:5px; font-size:0.9rem;">시간</span>
+        </div>
+    </div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:0.85rem; color:#555;">정보 및 도서 (Weekly):</span>
+        <div style="display:flex; align-items:center;">
+            <input type="number" id="infoTime" placeholder="0" style="width:50px; padding:5px; text-align:center; border:1px solid #ddd; border-radius:5px;">
+            <span style="margin-left:5px; font-size:0.9rem;">시간</span>
+        </div>
+    </div>
+</div>
+
+    <span class="item-tag">INPUT 05-1. FOCUS MODE</span>
+    <div class="slider-group" style="padding:15px; margin-bottom:15px;">
+        <div style="font-weight:bold; margin-bottom:8px; font-size:0.9rem;">핸드폰을 켠 주된 이유는?</div>
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#666; margin-bottom:5px;">
+            <span>📝 갓생/공부/일</span>
+            <span>🎮 킬링타임/휴식</span>
+        </div>
+        <input type="range" id="focusRatio" min="1" max="10" value="5" style="accent-color:var(--brand-orange);">
+    </div>
+
+    <div class="slider-group" style="margin-top:15px;">
+        <div style="margin-bottom:5px; font-weight:bold;">핸드폰 장시간 사용 후 기분은?</div>
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#666; margin-bottom:5px;">
+            <span>😫 죄책감/피곤</span>
+            <span>🤩 즐거움/충전</span>
+        </div>
+        <input type="range" id="afterMood" min="1" max="10" value="5">
+    </div>
+
+    <span class="item-tag">INPUT 05-2. INNER BATTERY</span>
+<div style="display:flex; justify-content:space-around; background:white; padding:20px 10px; border-radius:10px; border:2px solid #eee; margin-top:10px;">
+    <label class="battery-opt" onclick="selectBattery(this)">
+        <input type="radio" name="energy" value="low" style="display:none;">
+        <i class="fa-solid fa-battery-quarter fa-2x" style="margin-bottom:8px; color:#ef4444;"></i>
+        <span style="font-size:0.8rem;">방전</span>
+    </label>
+    
+    <label class="battery-opt selected" onclick="selectBattery(this)">
+        <input type="radio" name="energy" value="mid" style="display:none;" checked>
+        <i class="fa-solid fa-battery-half fa-2x" style="margin-bottom:8px; color:var(--brand-yellow);"></i>
+        <span style="font-size:0.8rem;">보통</span>
+    </label>
+    
+    <label class="battery-opt" onclick="selectBattery(this)">
+        <input type="radio" name="energy" value="high" style="display:none;">
+        <i class="fa-solid fa-battery-full fa-2x" style="margin-bottom:8px; color:#22c55e;"></i>
+        <span style="font-size:0.8rem;">풀충</span>
+    </label>
+</div>
+
+    <span class="item-tag">INPUT 06. BUYING TRIGGER</span>
+    <div class="interview-box" style="border:none; padding-bottom:0;">
+        <div style="font-weight:bold; margin-bottom:8px; font-size:0.9rem;">내 지갑이 무장해제 되는 순간은?</div>
+        <div class="radio-group trigger-group">
+            <label><input type="radio" name="trigger" value="ratio" checked> 가성비 & 미친 효율 (스펙/가격)</label>
+            <label><input type="radio" name="trigger" value="vibe"> 취향 & 감성 디자인 (예쁘면 장땡)</label>
+            <label><input type="radio" name="trigger" value="rare"> 희소성 & 브랜드 가치 (한정판/신상)</label>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:10px;">
+        <button class="btn btn-prev" onclick="goToPage(1)">← PREV</button>
+        <button class="btn btn-next" onclick="goToPage(3)">NEXT →</button>
+    </div>
+</div>
+
+        <div id="page3" class="page">
+            <h2 style="font-family: 'Black Han Sans'; color: var(--brand-blue); text-align:center; margin-bottom:30px;">DEEP SCANNING...</h2>
+            <div id="dnaQuestions"></div>
+            <div style="margin-top:20px; text-align:center;">
+                 <button class="btn btn-prev" onclick="goToPage(2)" style="background:transparent; color:#999; border:none; box-shadow:none;">← 뒤로 가기</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="report-view" class="report-view">
+    <div class="report-page">
+        <div class="report-header">
+            <div class="header-left">
+                <h1 class="report-title">MY SHOPPING RECEIPT</h1>
+                <p style="font-size:0.9rem; color:#666; margin-top:5px; font-family:'Courier Prime';">Target: CULTURAL CONSUMER</p>
+                <div style="display:flex; gap:5px; margin-top:8px; flex-wrap:wrap;" id="res-tags"></div>
+            </div>
+            <div class="report-metadata" id="res-metadata"></div>
+        </div>
+        
+        <div class="report-grid">
+            <div class="report-card report-full">
+                <div class="report-card-title">실시간 텐션 & 무드 흐름</div>
+                <div style="height:150px; width:100%;"><canvas id="lineChart"></canvas></div>
+                <div class="report-box desc-box" id="res-line-desc"></div>
+            </div>
+            
+            <div class="report-card">
+                <div class="report-card-title">프로 쇼퍼(Shopper) 능력치</div>
+                <div style="height:150px; width:100%;"><canvas id="radarChart"></canvas></div>
+                <div class="report-box desc-box" style="font-size:11px;">당신의 문화 - 생활 스펙트럼과 밸런스입니다.</div>
+            </div>
+            
+            <div class="report-card">
+                <div class="report-card-title">라이프스타일 영양 성분표</div>
+                <div style="height:150px; width:100%;"><canvas id="barChart"></canvas></div>
+                <div class="report-box desc-box" style="font-size:11px;">일주일 동안 소비하는 문화 매체 분포도입니다.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-page">
+        <div class="report-card report-full" style="border:none; background:transparent; box-shadow:none; padding:0;">
+            <div class="report-card" style="margin-bottom:0;">
+                <div class="report-card-title">현실 자각 타임 (Reality Check)</div>
+                <div style="height:120px; width:100%;"><canvas id="comparisonChart"></canvas></div>
+            </div>
+        </div>
+        
+        <div class="master-box">
+            <div style="font-weight:bold; margin-bottom:15px; color:var(--brand-blue); font-size:1.1rem; display:flex; align-items:center;">
+                <i class="fa-solid fa-cart-shopping" style="margin-right:8px;"></i> MARKET MD's COMMENT
+            </div>
+            <div class="white-card"><b>(1) 취향 스캔:</b> <span id="res-summary"></span></div>
+            <div class="white-card"><b>(2) 소비 패턴:</b> <span id="res-analysis"></span></div>
+            <div class="white-card" style="border-left:4px solid var(--brand-yellow);"><b>(3) 추천 아이템:</b> <span id="res-strategy"></span></div>
+        </div>
+        
+        <div class="barcode"></div>
+        <div style="text-align:center; font-family:'Courier Prime'; font-size:10px; color:#999; margin-top:10px;">
+            THANK YOU FOR VISITING MARKET CALL ME
+        </div>
+        <button class="btn btn-next" onclick="location.reload()" style="margin-top:20px;">NEW SCAN</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 1. 전역 변수 설정
+    // ==========================================
+    let userData = { appType: '', time: 4, mood: 5, type: 9 };
+    let currentStep = 0; 
+    let centerScores = { gut: 0, heart: 0, head: 0 }; 
+    let typeScores = { 1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0 };
+    let identifiedCenter = ''; 
+
+    // ==========================================
+    // 2. 질문 데이터
+    // ==========================================
+    const initialQuestions = [
+        {
+            question: "마켓에 들어서자마자, 나도 모르게 가장 먼저 '스캔'하는 것은?",
+            options: [
+                { text: "사람들이 너무 붐비진 않나? 줄은 제대로 섰나? (공간과 질서 파악)", center: 'gut' }, 
+                { text: "여기 온 사람들 옷차림은? 나 좀 튀나? (사람들의 무드와 시선)", center: 'heart' }, 
+                { text: "전체 구조가 어떻게 되지? 어디부터 가야 효율적이지? (동선과 지도)", center: 'head' } 
+            ]
+        },
+        {
+            question: "웨이팅이 너무 길고 내부가 정신없이 시끄러울 때, 솔직한 내 심정은?",
+            options: [
+                { text: "아, 기 빨려.. 덥고 짜증 나네. 그냥 나갈까? (몸이 반응하는 짜증)", center: 'gut' }, 
+                { text: "남들은 다 즐거워 보이는데 나만 지친 건가? 표정 관리 해야지.. (감정적 동요)", center: 'heart' }, 
+                { text: "이 기다림이 그만한 가치가 있나? 지금 빠지는 게 이득일까? (머리로 계산)", center: 'head' } 
+            ]
+        }
+    ];
+
+    const branchQuestions = {
+        gut: [
+            { q: "친구들과 의견이 갈려서 분위기가 애매해질 때 나는?", opts: [{t:"답답한 건 질색! 그냥 내가 총대 메고 결정한다.", v:8}, {t:"굳이 싸우기 싫어.. '다 좋아~' 하고 묻어간다.", v:9}, {t:"'이건 이게 맞지 않아?' 원칙과 룰을 따진다.", v:1}] },
+            { q: "물건을 살 때 나를 '빡치게' 만드는 포인트는?", opts: [{t:"직원의 불친절한 태도나 강요 (나를 통제하려 함)", v:8}, {t:"너무 많은 선택지 때문에 오는 귀찮음 (에너지 소모)", v:9}, {t:"제품 마감이나 퀄리티가 엉망일 때 (완벽하지 않음)", v:1}] },
+            { q: "내가 생각하는 '멋진 공간'의 조건은?", opts: [{t:"압도적인 규모와 에너지가 느껴지는 곳", v:8}, {t:"오래 머물러도 편안하고 아늑한 곳", v:9}, {t:"정돈되어 있고 디테일이 살아있는 곳", v:1}] },
+            { q: "갑작스러운 행사 취소! 내 반응은?", opts: [{t:"담당자가 누구야? 즉각 항의한다.", v:8}, {t:"아.. 어쩔 수 없지 뭐. 밥이나 먹자.", v:9}, {t:"왜 취소된 거죠? 납득할 만한 이유를 묻는다.", v:1}] },
+            { q: "사실 나는", opts: [{t:"남들이 날 만만하게 보는 걸 싫어한다.", v:8}, {t:"내 의견을 강하게 말했다가 관계가 틀어질까 봐 겁난다.", v:9}, {t:"내가 실수해서 비난받을까 봐 긴장된다.", v:1}] },
+            { q: "내가 생각하는 '진짜 멋진 사람'의 기준은?", opts: [{t: "자기 주관 뚜렷하고, 할 말은 하는 사람 (포스)", v:8}, {t: "성격 좋고, 누구와도 적을 만들지 않는 사람 (인성)", v:9}, {t: "자기 관리 철저하고, 빈틈없이 일 잘하는 사람 (실력)", v:1}] },
+            { q: "쉴 때 나는?", opts: [{t:"활동적으로 논다. 에너지를 써야 풀림.", v:8}, {t:"아무것도 안 하고 멍 때린다. (현실 로그아웃)", v:9}, {t:"밀린 정리를 하거나 계획을 세운다.", v:1}] },
+            { q: "앞으로 문화생활에서 얻고 싶은 것은?", opts: [{t:"확실한 '임팩트'와 경험", v:8}, {t:"마음 편한 '힐링'의 시간", v:9}, {t:"완벽하게 기획된 '디테일' 감상", v:1}] }
+        ],
+        heart: [
+            { q: "전시에서 '인생샷'을 건져야 하는 진짜 이유는?", opts: [{t:"소중한 사람들과의 추억을 남기려고 (관계 지향)", v:2}, {t:"인스타에 올려서 '좋아요' 많이 받으려고 (성취/이미지)", v:3}, {t:"남들과 다른 나만의 감성을 표현하려고 (자아 도취)", v:4}] },
+            { q: "친구가 내 옷이 별로라고 지적한다면?", opts: [{t:"(상처받음) '아 진짜..? 이상해?' 계속 신경 쓴다.", v:2}, {t:"(무시) '네가 패션을 알아?' 겉으론 웃고 속으로 깐다.", v:3}, {t:"(우울) '역시 아무도 내 스타일을 이해 못 해.'", v:4}] },
+            { q: "쇼핑할 때 지갑이 열리는 순간은?", opts: [{t:"이거 선물하면 상대방이 진짜 감동하겠다!", v:2}, {t:"이게 요즘 제일 핫한 브랜드래! (품절대란)", v:3}, {t:"이런 디자인은 한국에 여기 하나뿐이래. (희소성)", v:4}] },
+            { q: "사람들 사이에서 나는?", opts: [{t:"필요한 걸 챙겨주는 분위기 메이커", v:2}, {t:"가장 빛나고 주목받는 주인공", v:3}, {t:"약간 떨어져서 관찰하는 아웃사이더", v:4}] },
+            { q: "내가 가장 두려운 상황은?", opts: [{t:"사람들에게 미움받고 버려지는 것", v:2}, {t:"능력 없고 실패한 사람으로 보이는 것", v:3}, {t:"평범하고 특색 없는 사람이 되는 것", v:4}] },
+            { q: "사실 나는", opts: [{t:"거절을 잘 못 해서 손해 볼 때가 많다.", v:2}, {t:"경쟁에서 지면 잠이 안 온다.", v:3}, {t:"감정 기복이 심해서 나도 내가 힘들다.", v:4}] },
+            { q: "내가 사랑받으려면?", opts: [{t:"내가 먼저 베풀고 도와야 한다.", v:2}, {t:"성공해서 멋진 모습을 보여줘야 한다.", v:3}, {t:"진정한 나를 알아주는 운명을 만나야 한다.", v:4}] },
+            { q: "앞으로 문화생활에서 얻고 싶은 것은?", opts: [{t:"함께 온 사람과의 '교감'", v:2}, {t:"트렌디한 '영감'과 자극", v:3}, {t:"내 취향을 저격하는 '감동'", v:4}] }
+        ],
+        head: [
+            { q: "직원이 '이거 진짜 좋아요'라며 추천할 때 속마음?", opts: [{t:"'그 근거가 뭐지?' 성분과 스펙을 따져본다.", v:5}, {t:"'이 사람 믿어도 되나?' 상술 아닌지 의심한다.", v:6}, {t:"'오 재밌겠다!' 호기심이 생기면 일단 듣는다.", v:7}] },
+            { q: "마켓 관람 중, 갑자기 배가 고프다면?", opts: [{t:"최소 비용, 최대 효율의 식당을 검색한다.", v:5}, {t:"사람들이 많이 가는 검증된 맛집 줄을 선다.", v:6}, {t:"눈앞에 보이는 맛있어 보이는 걸 바로 사 먹는다.", v:7}] },
+            { q: "내가 이 공간에서 피하고 싶은 것은?", opts: [{t:"사람들에게 시달려 기 빨리는 것 (에너지 보존)", v:5}, {t:"바가지 쓰거나 소지품 잃어버리는 것 (안전 제일)", v:6}, {t:"지루하고 뻔해서 하품 나오는 것 (고통 회피)", v:7}] },
+            { q: "새로운 물건을 접했을 때 나의 태도는?", opts: [{t:"멀리서 지켜보며 정보를 먼저 파악한다.", v:5}, {t:"위험한 건 아닌지 조심스럽게 만져본다.", v:6}, {t:"일단 체험해보고 만져봐야 직성이 풀린다.", v:7}] },
+            { q: "나는 사실", opts: [{t:"아는 척하는 걸 좋아하지만, 감정 표현은 서툴다.", v:5}, {t:"걱정이 많아서 최악의 상황을 늘 대비한다.", v:6}, {t:"진지한 분위기는 딱 질색이다.", v:7}] },
+            { q: "미래를 생각하면?", opts: [{t:"아직 준비가 덜 된 것 같아 공허하다.", v:5}, {t:"무슨 일이 터질까 봐 막막하고 불안하다.", v:6}, {t:"재밌는 일이 많을 것 같아 설렌다.", v:7}] },
+            { q: "나에게 '지식/정보'란?", opts: [{t:"나를 지켜주는 무기", v:5}, {t:"불안을 없애주는 지도", v:6}, {t:"즐거움을 주는 장난감", v:7}] },
+            { q: "앞으로 문화생활에서 얻고 싶은 것은?", opts: [{t:"유용한 '정보'와 지적 충족", v:5}, {t:"신뢰할 수 있는 '안전한' 소비", v:6}, {t:"짜릿하고 새로운 '재미'", v:7}] }
+        ]
+    };
+
+    // ==========================================
+    // 3. 결과 텍스트 데이터 (페르소나 정의)
+    // ==========================================
+    const typeDetails = {
+        1: { title: "디테일 집착러 (Detailist)", desc: "완벽하지 않으면 시작도 안 하는 당신! 쇼핑할 때도 마감, 박음질, 스펙 하나하나 다 뜯어보시죠?" },
+        2: { title: "프로 공감러 (Giver)", desc: "내 물건보다 친구 선물 고를 때 더 행복해하는 타입. '이거 걔가 좋아하겠다!'가 구매의 기준이시군요." },
+        3: { title: "트렌드 사냥꾼 (Performer)", desc: "남들 다 하는 건 재미없지만, 유행 뒤쳐지는 건 더 싫은 타입. 효율과 임팩트를 중요하게 생각합니다." },
+        4: { title: "마이웨이 힙스터 (Individualist)", desc: "흔한 건 딱 질색. 나만의 감성, 독특한 스토리, 남들이 잘 모르는 브랜드에 꽂히는 편입니다." },
+        5: { title: "팩트 폭격기 (Analyst)", desc: "충동구매? 그게 뭐죠? 성분표부터 리뷰까지 논문 수준으로 분석하고 나서야 지갑을 여는 신중파입니다." },
+        6: { title: "안전제일 리뷰어 (Loyalist)", desc: "돌다리도 두들겨 보고 사는 타입. 별점 낮은 순으로 리뷰를 정독하며 실패 확률을 0%로 만듭니다." },
+        7: { title: "도파민 탐험가 (Enthusiast)", desc: "재미없으면 유죄! 신상 체험, 팝업 스토어는 다 가봐야 직성이 풀리는 에너자이저입니다." },
+        8: { title: "직진하는 보스 (Challenger)", desc: "고민은 배송만 늦출 뿐! 원하는 건 확실하게 쟁취하고, 불합리한 서비스는 참지 않는 리더형입니다." },
+        9: { title: "평화주의 힐러 (Peacemaker)", desc: "좋은 게 좋은 거지~ 복잡한 비교보다는 내가 편안하고 마음이 가는 물건을 느긋하게 고릅니다." }
+    };
+
+    // ==========================================
+    // 4. 기능 함수들
+    // ==========================================
+    function handleFileUpload(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('uploadPlaceholder').style.display = 'none';
+                const img = document.getElementById('imagePreview');
+                img.src = e.target.result;
+                img.style.display = 'block';
+                
+                document.getElementById('timeConfirmBox').style.display = 'block';
+                document.getElementById('manualBtnBox').style.display = 'none';
+                
+                // 편의기능: 사진 올리면 기본값 5시간 세팅 (오류 방지)
+                if(!document.getElementById('screenTime').value) {
+                    document.getElementById('screenTime').value = 5; 
+                }
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function switchToManual() {
+        document.getElementById('uploadWrapper').style.display = 'none';
+        document.getElementById('timeConfirmBox').style.display = 'block';
+    }
+
+    function selectBattery(element) {
+        document.querySelectorAll('.battery-opt').forEach(el => el.classList.remove('selected'));
+        element.classList.add('selected');
+        const input = element.querySelector('input');
+        if(input) input.checked = true;
+    }
+
+    function selectApp(el, type) {
+        document.querySelectorAll('.app-btn').forEach(btn => btn.classList.remove('selected'));
+        el.classList.add('selected');
+        userData.appType = type;
+    }
+
+    function goToPage(pageNum) {
+        if(pageNum === 3) {
+            if(!userData.appType) return alert("가장 많이 쓰는 앱을 선택해주세요!");
+            renderQuestion();
+        }
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page' + pageNum).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    function renderQuestion() {
+        const container = document.getElementById('dnaQuestions');
+        let currentQObj;
+        if (currentStep < 2) {
+            currentQObj = initialQuestions[currentStep];
+        } else {
+            const idx = currentStep - 2; 
+            currentQObj = branchQuestions[identifiedCenter][idx];
+        }
+        let html = `<div style="font-weight:bold; margin-bottom:20px; color:var(--brand-blue); font-size:1.2rem; word-break:keep-all;">Q${currentStep + 1}. ${currentQObj.question || currentQObj.q}</div>`;
+        const opts = currentQObj.options || currentQObj.opts;
+        html += opts.map(opt => {
+            const val = (currentStep < 2) ? `'${opt.center}'` : opt.v; 
+            return `<button class="dna-btn" onclick="handleAnswer(${val})">${opt.text || opt.t}</button>`;
+        }).join('');
+        container.innerHTML = html;
+    }
+
+    function handleAnswer(value) {
+        if (currentStep < 2) {
+            centerScores[value]++;
+        } else {
+            typeScores[value]++;
+        }
+        currentStep++;
+        if (currentStep === 2) {
+            if (centerScores.gut >= centerScores.heart && centerScores.gut >= centerScores.head) identifiedCenter = 'gut';
+            else if (centerScores.heart >= centerScores.gut && centerScores.heart >= centerScores.head) identifiedCenter = 'heart';
+            else identifiedCenter = 'head';
+        }
+        if (currentStep >= 10) {
+            calculateAndShowResult();
+        } else {
+            renderQuestion();
+        }
+    }
+
+    function calculateAndShowResult() {
+        let maxScore = -1;
+        let finalType = 9; 
+        for (const [type, score] of Object.entries(typeScores)) {
+            if (score > maxScore) {
+                maxScore = score;
+                finalType = parseInt(type);
+            }
+        }
+        document.getElementById('loading').style.display = 'flex';
+        setTimeout(() => {
+            document.getElementById('loading').style.display = 'none';
+            displayResult(finalType);
+        }, 1500);
+    }
+
+    // ==========================================
+    // 5. [핵심] 144가지 성향 정밀 분석 로직 (getMdComment)
+    // ==========================================
+    // ==========================================
+// [FINAL MASTER] 공감형 성향 분석 & 일상 예시 로직
+// ==========================================
+function getMdComment(mbti, typeInfo, total, social, entertain, mood) {
+    // 1. 변수 수집
+    const focusVal = parseInt(document.getElementById('focusRatio').value) || 5; 
+    const energyVal = document.querySelector('input[name="energy"]:checked').value; 
+    const triggerVal = document.querySelector('input[name="trigger"]:checked').value; 
+    const typeNum = parseInt(userData.type); 
+
+    const isWorkMode = focusVal <= 4; 
+    const isBurnout = energyVal === 'low'; 
+    
+    // MBTI 특성 (형용사형)
+    const mbtiAdj = {
+        'I': "혼자만의 충전이 중요한", 'E': "사람들과의 연결을 즐기는",
+        'N': "남다른 상상력을 가진", 'S': "현실 감각이 뛰어난",
+        'T': "논리적인", 'F': "마음이 따뜻한",
+        'J': "계획적인", 'P': "자유로운"
+    };
+
+    // [핵심 변경] 에니어그램 라벨 제거 -> '성향 묘사' & '일상 예시'로 대체
+    const enneaVibe = {
+        1: { 
+            trait: "흐트러짐 없는 꼼꼼함", 
+            fear: "실수하는 상황", 
+            example: "물건 하나를 살 때도 후기를 최신순/별점순으로 꼼꼼히 비교해 본 적 있지 않나요?" 
+        },
+        2: { 
+            trait: "타인을 향한 섬세한 배려심", 
+            fear: "관계가 소원해지는 것", 
+            example: "내 물건을 고를 때보다 친구의 생일 선물을 고를 때 더 많은 시간을 쓰곤 하죠." 
+        },
+        3: { 
+            trait: "목표를 향해 달리는 성취욕", 
+            fear: "뒤쳐지는 느낌", 
+            example: "쉬는 날에도 '아무것도 안 했다'는 죄책감에 뭐라도 생산적인 일을 찾은 적이 있을 거예요." 
+        },
+        4: { 
+            trait: "남들과 다른 고유한 감성", 
+            fear: "평범하게 묻히는 것", 
+            example: "새벽에 센치한 노래를 들으며 '나만의 뮤직비디오'를 찍어본 경험, 한 번쯤 있지 않나요?" 
+        },
+        5: { 
+            trait: "본질을 꿰뚫어 보는 탐구심", 
+            fear: "잘 알지 못해서 당황하는 것", 
+            example: "궁금한 게 생기면 나무위키나 구글링을 하느라 밤을 꼴딱 새워본 적이 있을 겁니다." 
+        },
+        6: { 
+            trait: "돌다리도 두드려보는 신중함", 
+            fear: "예상치 못한 변수", 
+            example: "약속 장소에 가기 전, 로드뷰로 길을 미리 확인하거나 플랜 B를 생각해 둬야 마음이 편하죠." 
+        },
+        7: { 
+            trait: "새로움을 찾아다니는 호기심", 
+            fear: "지루하고 뻔한 상황", 
+            example: "유튜브를 보면서도 맛집을 검색하고, 동시에 카톡 답장까지 하는 '멀티태스킹'이 일상일지도 몰라요." 
+        },
+        8: { 
+            trait: "상황을 주도하는 결단력", 
+            fear: "내 의지대로 되지 않는 것", 
+            example: "답답한 상황을 못 참아서 '그냥 내가 하고 말지'라며 총대를 멘 적이 많았을 거예요." 
+        },
+        9: { 
+            trait: "갈등 없이 흘러가는 평온함", 
+            fear: "불편한 분위기", 
+            example: "점심 메뉴를 고를 때 '다 좋아~'라고 말했지만, 속으로는 '제발 매운 건 피했으면' 하고 바란 적 있지 않나요?" 
+        }
+    };
+
+    const myVibe = enneaVibe[typeNum];
+    
+    // ----------------------------------------------------
+    // (1) 취향 스캔: 성향 묘사 + 일상 공감 (라벨링 X)
+    // ----------------------------------------------------
+    let summaryText = "";
+    
+    // 문장 조합: [MBTI 형용사] + [에니어그램 성향] + [일상 예시]
+    if (mbti.includes('I') && [4, 5, 9].includes(typeNum)) {
+        summaryText = `<b>[${mbti}]</b> 특유의 ${mbtiAdj['I']} 성향과 <b>'${myVibe.trait}'</b>이 자연스럽게 어우러져 있군요. 시끄럽고 기 빨리는 현실보다, 내가 온전히 통제할 수 있는 화면 속 세상이 더 아늑하게 느껴졌을지도 모릅니다.<br>
+        폰을 놓지 못한 건 중독이 아니라, 방해받고 싶지 않은 <b>'나만의 안전지대'</b>가 필요했기 때문일 거예요. <b>${myVibe.example}</b>`;
+    } else if (mbti.includes('E') && [2, 3, 7, 8].includes(typeNum)) {
+        summaryText = `<b>[${mbti}]</b>다운 ${mbtiAdj['E']} 에너지와 <b>'${myVibe.trait}'</b>을 가지고 계시네요! 당신에게 현실의 속도는 가끔 너무 느리고 답답하게 느껴졌을 수도 있습니다.<br>
+        끊임없는 알림과 피드는 당신이 세상과 <b>'연결되어 있음'</b>을 확인하는 즐거운 자극이었을 것입니다. <b>${myVibe.example}</b>`;
+    } else if ([1, 6].includes(typeNum) || mbti.includes('J')) {
+        summaryText = `<b>[${mbti}]</b>의 ${mbtiAdj['J']} 성향과 <b>'${myVibe.trait}'</b>이 만났군요. 당신에게 스마트폰은 불확실한 미래를 대비하기 위한 <b>'데이터 수집 기지'</b>였을 가능성이 큽니다.<br>
+        남들보다 뒤쳐지면 안 된다는 막연한 불안감이 당신을 검색하게 만들었을 수 있어요. <b>${myVibe.example}</b>`;
+    } else {
+        summaryText = `<b>[${mbti}]</b>가 가진 ${mbtiAdj['P']} 자유로움과 <b>'${myVibe.trait}'</b>이 돋보입니다. 당신에게 디지털 세상은 지루한 일상을 다채롭게 바꿔주는 <b>'상상력의 놀이터'</b>였을 것입니다.<br>
+        현실의 제약 없이 호기심을 펼칠 공간이 필요했고, 그곳이 바로 손안의 화면이었을 뿐이죠. <b>${myVibe.example}</b>`;
+    }
+
+
+    // ----------------------------------------------------
+    // (2) 소비 패턴: 무의식적 욕구 터치 (Why?)
+    // ----------------------------------------------------
+    let analysisText = "";
+    let questionText = "";
+
+    if (social > total * 0.5) { 
+        analysisText = `타인의 일상을 엿보는 <b>SNS</b> 비중이 높은 편입니다. 혹시 무의식 중에 <b>'${myVibe.fear}'</b>에 대한 걱정 때문에 끊임없이 확인하고 싶었던 건 아닐까요?<br>
+        화려한 피드를 보며 느낀 미묘한 감정들은, 사실 당신이 내면 깊이 <b>'더 나은 나'</b>를 원하고 있다는 반증일 수 있습니다.`;
+        questionText = "화면 속 타인의 하이라이트와 나의 비하인드 씬을 비교하며 에너지를 쓰진 않았나요?";
+    } else if (entertain > total * 0.5) {
+        analysisText = `생각을 멈추게 하는 <b>영상 콘텐츠</b>에 깊이 잠수하셨군요. 현실의 고민이나 압박감이 커서, 잠시라도 <b>'뇌의 스위치'</b>를 끄고 싶으셨던 것 같습니다.<br>
+        특히 생각이 많은 당신에게 영상은 복잡한 머릿속을 비워주는 가장 효과적인 <b>'도피처이자 휴식'</b>이었을 것입니다.`;
+        questionText = "영상이 끝난 후, 현실로 돌아왔을 때 느껴지는 감정은 '개운함'인가요 '공허함'인가요?";
+    } else if (isWorkMode) {
+        analysisText = `쉴 때조차 <b>'유익한 정보'</b>를 채워야 마음이 놓이는 성향이시군요. 하지만 계속해서 정보를 넣기만 하면 뇌도 <b>'소화불량'</b>에 걸릴 수 있습니다.<br>
+        지금 당신에게 필요한 건 더 많은 정보가 아니라, 이미 가진 정보를 <b>'정리할 시간'</b>일지도 모릅니다.`;
+        questionText = "저장한 수많은 정보 중, 실제로 내 삶에 적용해본 것은 몇 퍼센트인가요?";
+    } else {
+        analysisText = `당신은 디지털과 현실 사이에서 아슬아슬하게 <b>'줄타기'</b>를 하고 있는 듯합니다. 때로는 도피처로, 때로는 정보의 바다로 활용하며 균형을 잡으려 애쓰고 계시군요.<br>
+        하지만 마음 한구석이 허전할 때마다, 다시 습관적으로 폰을 켜게 될지도 모릅니다.`;
+        questionText = "스마트폰이 내 손에서 사라진다면, 가장 먼저 불안해지는 것은 무엇인가요?";
+    }
+
+    analysisText += `<div style="margin-top:15px; background:#f4f6f8; border-left:4px solid var(--brand-blue); padding:12px 15px; border-radius:0 8px 8px 0; font-size:0.85rem; color:#333; line-height:1.5;"><b>🌱 Insight Question:</b><br>"${questionText}"</div>`;
+
+
+    // ----------------------------------------------------
+    // (3) 성향 맞춤 회복 전략 (일상 속 작은 제안)
+    // ----------------------------------------------------
+    let strategyIntro = "";
+    let recCulture = [], recInner = [];
+    const isIntuitive = mbti.includes('N');
+    const isIntrovert = mbti.includes('I');
+
+    // 추천 로직도 '성향'에 맞춰 부드럽게 제안
+    if (isIntuitive || [4, 5].includes(typeNum)) {
+        strategyIntro = `얕고 넓은 자극보다는, <b>'한 번을 봐도 깊은 울림'</b>이 있는 경험이 당신의 갈증을 채워줄 것입니다.`;
+        recCulture = ["사람 없는 평일 <b>[미술관]</b> 혼자 관람", "사색하기 좋은 <b>[고궁/유적지]</b> 걷기", "큐레이션이 확실한 <b>[독립서점]</b>"];
+        recInner = ["떠오르는 생각을 잡을 <b>[노트와 펜]</b>", "이어폰 빼고 <b>[세상의 소리]</b> 듣기", "좋아하는 <b>[음악 앨범]</b> 통으로 듣기"];
+    } else if (!isIntrovert || [2, 3, 7, 8].includes(typeNum)) {
+        strategyIntro = `에너지가 넘치는 당신에게 가만히 있는 건 고역이죠. 직접 <b>'몸을 움직이고 참여하는'</b> 경험이 활력을 줄 것입니다.`;
+        recCulture = ["오감을 자극하는 <b>[이머시브 전시]</b>", "내 손으로 만드는 <b>[원데이 클래스]</b>", "에너지를 쏟는 <b>[공연/페스티벌]</b>"];
+        recInner = ["친구들과 <b>[서로 인생샷 찍어주기]</b>", "맛집 웨이팅 대신 <b>[시장 투어]</b>", "지도 없이 <b>[무작정 걷기]</b>"];
+    } else {
+        strategyIntro = `변수가 많은 낯선 곳은 스트레스일 수 있어요. <b>'검증된 편안함'</b> 속에서 소소한 디테일을 발견해보세요.`;
+        recCulture = ["초록이 가득한 <b>[식물원]</b> 산책", "취향에 맞는 귀여운 <b>[소품샵]</b>", "따뜻한 조명의 <b>[북카페]</b>"];
+        recInner = ["나를 위한 작은 <b>[반려 식물]</b>", "맛있는 음식 먹고 <b>[기록 남기기]</b>", "자기 전 10분 <b>[명상/스트레칭]</b>"];
+    }
+
+    let strategyText = `
+        <div style="margin-bottom:15px; line-height:1.6; font-size:0.9rem; color:#333; word-break: keep-all;">${strategyIntro}</div>
+        
+        <span class="rec-title">🎫 영감을 주는 추천 문화 (Culture)</span>
+        <ul class="rec-list">${recCulture.map(i => `<li>${i}</li>`).join('')}</ul>
+        
+        <span class="rec-title">🔋 나를 채우는 내적 투자 (Inner Growth)</span>
+        <ul class="rec-list">${recInner.map(i => `<li>${i}</li>`).join('')}</ul>
+    `;
+
+    return { summary: summaryText, analysis: analysisText, strategy: strategyText };
+}
+
+    // ==========================================
+    // 6. 결과 출력 및 차트 실행 (최종 수정)
+    // ==========================================
+    function displayResult(type) {
+        userData.type = type; 
+        const info = typeDetails[type];
+        const mbti = document.getElementById('mbti').value.toUpperCase() || "UNKNOWN";
+        
+        let totalTime = parseInt(document.getElementById('screenTime').value) || 0; 
+        
+        // [안전장치] 값이 없으면 임의값 할당 (오류 방지)
+        if (totalTime === 0) totalTime = 5;
+
+        // 주간 -> 일일 변환
+        let socialInput = parseInt(document.getElementById('socialTime').value) || 0;
+        let entertainInput = parseInt(document.getElementById('entertainTime').value) || 0;
+        let infoInput = parseInt(document.getElementById('infoTime').value) || 0;
+
+        let socialTime = Math.round(socialInput / 7);
+        let entertainTime = Math.round(entertainInput / 7);
+        let infoTime = Math.round(infoInput / 7);
+        const moodVal = parseInt(document.getElementById('afterMood').value) || 5;
+        
+        // 세부 항목 없으면 자동 배분
+        if (socialTime === 0 && entertainTime === 0 && infoTime === 0) {
+            if (['visual', 'social'].includes(userData.appType)) {
+                socialTime = Math.round(totalTime * 0.5); 
+                entertainTime = Math.round(totalTime * 0.3);
+                infoTime = Math.round(totalTime * 0.2);
+            } else {
+                entertainTime = Math.round(totalTime * 0.5); 
+                socialTime = Math.round(totalTime * 0.3);
+                infoTime = Math.round(totalTime * 0.2);
+            }
+        }
+
+        const randomId = Math.random().toString(36).substr(2,6).toUpperCase();
+        document.getElementById('res-metadata').innerHTML = `DATE: 2026.02.05<br>REF: #REC-${randomId}<br>USER: ${mbti} / ${info.title.split('(')[1].replace(')','')}`;
+        
+        let timeTag = totalTime > 6 ? '#헤비유저' : '#디지털다이어터';
+        let moodTag = moodVal > 6 ? '#도파민충전' : '#기빨림주의';
+        
+        document.getElementById('res-tags').innerHTML = `
+            <span style="background:var(--brand-orange); color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:bold;">#${info.title.split('(')[0]}</span>
+            <span style="background:#eee; color:#333; padding:4px 8px; border-radius:4px; font-size:11px; margin-left:5px; font-weight:bold;">${timeTag}</span>
+            <span style="background:#eee; color:#333; padding:4px 8px; border-radius:4px; font-size:11px; margin-left:5px; font-weight:bold;">${moodTag}</span>
+        `;
+
+        const comments = getMdComment(mbti, info, totalTime, socialTime, entertainTime, moodVal);
+        document.getElementById('res-summary').innerHTML = comments.summary;
+        document.getElementById('res-analysis').innerHTML = comments.analysis;
+        document.getElementById('res-strategy').innerHTML = comments.strategy;
+        document.getElementById('res-line-desc').innerHTML = `기상 시간과 취침 시간 사이, 당신의 <b>디지털 바이오리듬</b> 굴곡입니다.`;
+
+        document.getElementById('receipt-input').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('receipt-input').style.display = 'none';
+            document.getElementById('report-view').style.display = 'block';
+            setTimeout(() => { document.getElementById('report-view').style.opacity = '1'; }, 50);
+            document.body.style.backgroundColor = "#f1f5f9";
+            document.body.style.backgroundImage = "none";
+            initCharts(totalTime, socialTime, entertainTime, infoTime, moodVal);
+            window.scrollTo(0, 0);
+        }, 500);
+    }
+
+    // ==========================================
+    // 7. 차트 렌더링 (initCharts)
+    // ==========================================
+    function initCharts(total, social, entertain, infoTime, mood) {
+        const brandBlue = '#2955D9';
+        const brandYellow = '#FFC700';
+        const brandOrange = '#FF5E00';
+        const commonOpt = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } };
+
+        // 1. [Line] 충동구매 위험도
+        const sleepHour = parseInt(document.getElementById('sleepTime').value.split(':')[0]);
+        let riskData, timeDesc;
+        let moodFactor = mood < 5 ? 20 : 0; 
+
+        if (sleepHour < 5 || sleepHour > 23) { 
+            riskData = [30, 50, 60 + moodFactor/2, 90 + (moodFactor?5:0)]; 
+            timeDesc = `🌙 <b>새벽 감성 주의보 (01:00~03:00)</b><br>이성이 잠든 새벽, 감성적인 아이템을 보면 <b>'일단 결제'</b>할 확률이 높습니다.`;
+        } else { 
+            riskData = [40, 80 + (moodFactor?10:0), 60, 20]; 
+            timeDesc = `☀ <b>오후 당 충전 주의보 (15:00~17:00)</b><br>피로가 몰려오는 오후, 보상 심리로 인한 <b>'홧김 비용'</b> 지출이 발생하기 쉽습니다.`;
+        }
+        riskData = riskData.map(v => Math.min(v, 100)); // 100 넘지 않게
+
+        document.querySelector('.report-card:nth-child(1) .report-card-title').innerText = "💳 지갑 봉인 해제 타임 (Impulse Risk)";
+        document.getElementById('res-line-desc').innerHTML = `<div style="font-size:0.8rem; line-height:1.4;">${timeDesc}</div>`;
+        
+        new Chart(document.getElementById('lineChart'), { type: 'line', data: { labels: ['오전', '오후', '저녁', '새벽'], datasets: [{ data: riskData, borderColor: brandOrange, borderWidth: 3, tension: 0.4, fill: true, backgroundColor: 'rgba(255, 94, 0, 0.1)', pointBackgroundColor: '#fff', pointBorderColor: brandOrange }] }, options: { ...commonOpt, scales: { y: { display: false, min: 0, max: 100 }, x: { grid: { display: false } } } } });
+
+        // 2. [Doughnut] 디지털 중력 가속도
+        document.querySelector('.report-card:nth-child(2) .report-card-title').innerText = "🪐 디지털 중력 가속도 (Digital Gravity)";
+        
+        // 중력 계산 (총 시간이 0이면 안전하게 1로 처리)
+        let safeTotal = total > 0 ? total : 1;
+        let ratioScore = ((social + entertain) / safeTotal) * 100;
+        let volumePenalty = Math.max(0, (total - 4) * 5);
+        let gravityScore = Math.min(ratioScore * 0.7 + volumePenalty * 0.3, 100) || 50;
+        
+        if (total < 2) gravityScore = Math.min(gravityScore, 30);
+
+        let gravityComment = "";
+        if(gravityScore > 75) gravityComment = `<b>중력 ${Math.round(gravityScore)}G: 블랙홀 상태</b><br>디지털 중력이 너무 강해 현실로 탈출하기 힘듭니다. <b>'강제 로그아웃'</b>이 필요합니다.`;
+        else if(gravityScore < 35) gravityComment = `<b>중력 ${Math.round(gravityScore)}G: 깃털 상태</b><br>유혹을 뿌리치고 현실에 발을 붙이고 있군요. 아주 건강한 상태입니다.`;
+        else gravityComment = `<b>중력 ${Math.round(gravityScore)}G: 유영 상태</b><br>가상과 현실 사이에서 적절히 줄타기하고 있습니다. 휩쓸리지 않게 주의하세요.`;
+
+        document.querySelector('.report-card:nth-child(2) .desc-box').innerHTML = `<div style="font-size:0.8rem; line-height:1.4; margin-bottom:5px;">${gravityComment}</div>`;
+
+        let ctx2 = document.getElementById('radarChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: { labels: ['가상(소비)', '현실(경험)'], datasets: [{ data: [gravityScore, 100 - gravityScore], backgroundColor: [brandBlue, '#eee'], borderWidth: 0, circumference: 180, rotation: 270 }] },
+            options: { ...commonOpt, cutout: '70%', plugins: { tooltip: { enabled: false }, title: { display: true, text: `${Math.round(gravityScore)}G`, position: 'bottom', color: brandBlue, font: { size: 20, weight: 'bold', family: 'Black Han Sans' } } } }
+        });
+
+        // 3. [Bar] 디지털 영양 성분표
+        document.querySelector('.report-card:nth-child(3) .report-card-title').innerText = "🥗 디지털 영양 성분표 (Content Diet)";
+        let healthy = infoTime > 0 ? infoTime : Math.max(0, total - social - entertain);
+        let dietComment = "";
+        if (social > total * 0.6) dietComment = "<b>🍭 당류(SNS) 과다!</b><br>숏폼이라는 '디지털 설탕' 섭취가 높습니다. 뇌가 자극에 절여져 긴 글을 읽기 힘들어질 수 있습니다.";
+        else if (healthy > total * 0.4) dietComment = "<b>🥦 식이섬유(정보) 풍부!</b><br>영양가 있는 지식을 골고루 섭취하셨네요. 뇌가 아주 맑고 건강한 상태입니다.";
+        else dietComment = "<b>⚖️ 균형 잡힌 식단.</b><br>재미와 정보를 골고루 섞어 드셨군요. 편식하지 않는 당신은 디지털 미식가!";
+        
+        document.querySelector('.report-card:nth-child(3) .desc-box').innerHTML = `<div style="font-size:0.8rem; line-height:1.4;">${dietComment}</div>`;
+
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: { labels: ['자극(SNS)', '재미(영상)', '생산(정보)'], datasets: [{ data: [social, entertain, healthy], backgroundColor: [brandOrange, brandYellow, '#10b981'], borderRadius: 5, barThickness: 20 }] },
+            options: { indexAxis: 'y', ...commonOpt, scales: { x: { display: false }, y: { grid: { display: false } } } }
+        });
+
+        // 4. [Text] 기회비용 영수증
+        document.querySelector('.report-card:nth-child(1) .report-card .report-card-title').innerText = "💸 기회비용 영수증 (Lost Value)";
+        const focusVal = parseInt(document.getElementById('focusRatio').value) || 5; 
+        let reasonText = "";
+        let wastedTime = total; 
+        if (focusVal <= 4) {
+            wastedTime = social + entertain; 
+            reasonText = "생산적인 활동을 제외한, <b>순수 소비 시간</b>에 대한 비용입니다.";
+        } else {
+            reasonText = "뚜렷한 목적 없이 <b>'킬링타임'</b>으로 흘려보낸 시간이 주원인입니다.";
+        }
+        if (wastedTime < 1) reasonText = "훌륭합니다! 낭비된 시간이 거의 없어 <b>청구할 비용이 없습니다.</b>";
+
+        let lostMoney = wastedTime * 10030; 
+        let chickenCount = (lostMoney / 20000).toFixed(1);
+        let bookCount = (wastedTime / 4).toFixed(1);
+
+        document.querySelector('.report-card:nth-child(1) .report-card').innerHTML = `
+            <div class="report-card-title">💸 기회비용 영수증 (Lost Value)</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span>오늘 증발한 시간 가치:</span>
+                <span style="font-weight:bold; color:${brandOrange}; font-size:1.1rem;">약 ${lostMoney.toLocaleString()}원</span>
+            </div>
+            <div style="background:#fff; border:1px solid #eee; padding:12px; border-radius:8px; font-size:0.85rem; line-height:1.6; margin-bottom:10px;">
+                🍗 치킨 <b>${chickenCount}마리</b>를 시켜 먹거나<br>
+                📚 책 <b>${bookCount}권</b>을 완독할 수 있는 시간입니다.<br>
+                <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #ddd; color:#666; font-size:0.8rem;">
+                    <b>🧾 청구 사유:</b> ${reasonText}
+                </div>
+            </div>
+            <div style="text-align:center; font-size:0.9rem; font-weight:bold; color:${brandBlue}; margin-top:5px;">
+                이 시간을 온전히 '나'에게 썼다면?
+            </div>
+        `;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const randomCode = Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, '0');
+        document.getElementById('receipt-info-box').innerHTML = `DATE: 2026.02.<br>NO: #HSCINT-${randomCode}<br>CASHIER: RD-SCANNER`;
+    });
+</script>
+</body>
+</html>
